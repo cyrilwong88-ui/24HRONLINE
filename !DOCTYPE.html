@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>24HRONLINE - Cyril Wong</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{min-height:100vh;background:#020b18;display:flex;flex-direction:column;align-items:center;font-family:'Segoe UI',Arial,sans-serif;padding:20px 16px 40px;gap:24px;}
+.picker-label{color:rgba(255,255,255,.4);font-size:11px;letter-spacing:2px;text-transform:uppercase;text-align:center;padding-top:8px;}
+.template-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.tpl-btn{width:44px;height:28px;border-radius:6px;border:2px solid transparent;cursor:pointer;transition:all .2s;font-size:0;}
+.tpl-btn.active{border-color:#fff;transform:scale(1.1);}
+.card-wrap{width:100%;max-width:400px;display:none;}
+.card-wrap.active{display:block;}
+.card{border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.1);}
+.card-header{position:relative;padding:26px 22px 20px;overflow:hidden;}
+.hrow{display:flex;align-items:center;gap:16px;margin-bottom:18px;position:relative;z-index:2;}
+.globe-wrap{position:relative;width:100px;height:100px;flex-shrink:0;}
+.ring1,.ring2{position:absolute;border-radius:50%;animation:rpulse 3.5s ease-in-out infinite;}
+.ring1{top:-8px;left:-8px;width:116px;height:116px;border:1px solid rgba(255,255,255,.14);}
+.ring2{top:-16px;left:-16px;width:132px;height:132px;animation-delay:.7s;border:1px solid rgba(255,255,255,.07);}
+@keyframes rpulse{0%,100%{opacity:.5}50%{opacity:1}}
+.globe{width:100px;height:100px;border-radius:50%;overflow:hidden;position:relative;animation:float 4s ease-in-out infinite;box-shadow:inset -14px -10px 24px rgba(0,0,0,.55),inset 8px 8px 16px rgba(255,255,255,.07),0 0 32px rgba(100,180,255,.22);}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.globe-shine{position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.14) 0%,rgba(255,255,255,.04) 45%,transparent 65%);pointer-events:none;border-radius:50%;z-index:10;}
+.orbit-wrap{position:absolute;top:50%;left:50%;width:132px;height:44px;margin-left:-66px;margin-top:-22px;pointer-events:none;}
+.orbit-path{width:100%;height:100%;border-radius:50%;border:1.2px dashed rgba(255,255,255,.22);transform:rotateX(68deg);position:relative;}
+.orbit-dot{width:8px;height:8px;border-radius:50%;position:absolute;animation:odot 5s linear infinite;}
+@keyframes odot{0%{top:-4px;left:calc(50% - 4px)}25%{top:calc(50% - 4px);left:calc(100% - 4px)}50%{top:calc(100% - 4px);left:calc(50% - 4px)}75%{top:calc(50% - 4px);left:-4px}100%{top:-4px;left:calc(50% - 4px)}}
+.co-info{flex:1;}
+.co-name{font-size:23px;font-weight:900;line-height:1;letter-spacing:-1px;color:#fff;}
+.co-sub{font-size:8.5px;letter-spacing:2.5px;margin-top:5px;text-transform:uppercase;}
+.co-motto{font-size:8px;margin-top:3px;font-style:italic;letter-spacing:.3px;}
+.co-uen{font-size:8px;margin-top:3px;letter-spacing:.5px;}
+.hdiv{height:1px;margin:0 0 16px;position:relative;z-index:2;}
+.person-sec{position:relative;z-index:2;}
+.person-name{font-size:17px;font-weight:400;color:#fff;letter-spacing:.3px;}
+.person-title{display:inline-block;margin-top:6px;font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:600;}
+.card-body{padding:14px 18px 6px;}
+.ci{display:flex;align-items:center;gap:13px;padding:10px 8px;border-radius:11px;cursor:pointer;transition:background .15s;border-bottom:1px solid rgba(255,255,255,.06);text-decoration:none;}
+.ci:last-child{border-bottom:none;}
+.ci:hover{background:rgba(255,255,255,.07);}
+.ci-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);}
+.ci-ico svg{width:16px;height:16px;}
+.ci-info{flex:1;}
+.ci-lbl{font-size:8.5px;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;opacity:.4;color:#fff;}
+.ci-val{font-size:13px;color:rgba(255,255,255,.85);font-weight:500;}
+.ci-arr{color:rgba(255,255,255,.2);font-size:13px;}
+.card-footer{padding:12px 18px 16px;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.07);}
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;animation:pdot 2s ease-in-out infinite;}
+@keyframes pdot{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.3)}50%{box-shadow:0 0 0 5px rgba(255,255,255,0)}}
+.fhint{font-size:9px;color:rgba(255,255,255,.25);flex:1;}
+.btn-share{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);font-size:11px;font-weight:600;padding:7px 13px;border-radius:18px;cursor:pointer;font-family:inherit;}
+.btn-save{color:#fff;font-size:11px;font-weight:700;padding:7px 15px;border-radius:18px;cursor:pointer;font-family:inherit;border:none;}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:rgba(30,60,150,.9);color:#fff;padding:9px 22px;border-radius:22px;font-size:12px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;font-family:inherit;white-space:nowrap;}
+.toast.show{opacity:1;}
+#t1 .card{background:rgba(4,14,32,.95);box-shadow:0 0 60px rgba(0,70,255,.15);}
+#t1 .card-header{background:linear-gradient(155deg,#051838 0%,#030d22 55%,#020b18 100%);}
+#t1 .co-name span{background:linear-gradient(90deg,#5bc8ff,#0070ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#t1 .co-sub{color:#4db8ff;}#t1 .co-motto,#t1 .co-uen{color:#1e4a70;}
+#t1 .hdiv{background:linear-gradient(90deg,transparent,rgba(50,130,255,.45),transparent);}
+#t1 .person-title{color:#4db8ff;}#t1 .pdot{background:#4db8ff;}
+#t1 .card-footer{background:rgba(0,0,0,.2);}#t1 .orbit-dot{background:#4db8ff;box-shadow:0 0 6px #4db8ff;}
+#t1 .btn-save{background:linear-gradient(90deg,#0055c8,#0040aa);}
+#t2 .card{background:#0a0a0a;border-color:rgba(200,160,50,.2);box-shadow:0 0 50px rgba(200,160,50,.1);}
+#t2 .card-header{background:linear-gradient(155deg,#141008,#0a0a06,#060604);}
+#t2 .co-name span{background:linear-gradient(90deg,#f0c040,#c8900a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#t2 .co-sub{color:#c8900a;}#t2 .co-motto,#t2 .co-uen{color:#5a4a20;}
+#t2 .hdiv{background:linear-gradient(90deg,transparent,rgba(200,160,50,.4),transparent);}
+#t2 .person-title{color:#c8900a;}#t2 .pdot{background:#c8900a;}
+#t2 .card-footer{background:rgba(0,0,0,.3);}#t2 .orbit-dot{background:#f0c040;box-shadow:0 0 6px #f0c040;}
+#t2 .btn-save{background:linear-gradient(90deg,#c8900a,#a07008);}
+#t2 .btn-share{border-color:rgba(200,160,50,.3);color:rgba(200,160,50,.8);}
+#t3 .card{background:linear-gradient(160deg,#012830,#01181e,#010e14);border-color:rgba(0,200,160,.15);box-shadow:0 0 50px rgba(0,180,140,.1);}
+#t3 .card-header{background:linear-gradient(155deg,#012e38,#011820,#010e14);}
+#t3 .co-name span{background:linear-gradient(90deg,#00e8c0,#00b890);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#t3 .co-sub{color:#00c8a0;}#t3 .co-motto,#t3 .co-uen{color:#0a4a3a;}
+#t3 .hdiv{background:linear-gradient(90deg,transparent,rgba(0,200,160,.4),transparent);}
+#t3 .person-title{color:#00c8a0;}#t3 .pdot{background:#00c8a0;}
+#t3 .card-footer{background:rgba(0,0,0,.2);}#t3 .orbit-dot{background:#00e8c0;box-shadow:0 0 6px #00e8c0;}
+#t3 .btn-save{background:linear-gradient(90deg,#007a60,#005a48);}
+#t3 .btn-share{border-color:rgba(0,200,160,.3);color:rgba(0,200,160,.8);}
+#t4 .card{background:linear-gradient(160deg,#0e0520,#08021a,#040110);border-color:rgba(160,80,255,.2);box-shadow:0 0 50px rgba(120,40,220,.12);}
+#t4 .card-header{background:linear-gradient(155deg,#120628,#08021c,#040110);}
+#t4 .co-name span{background:linear-gradient(90deg,#c080ff,#8040e0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#t4 .co-sub{color:#a060e0;}#t4 .co-motto,#t4 .co-uen{color:#4a2080;}
+#t4 .hdiv{background:linear-gradient(90deg,transparent,rgba(160,80,255,.4),transparent);}
+#t4 .person-title{color:#c080ff;}#t4 .pdot{background:#c080ff;}
+#t4 .card-footer{background:rgba(0,0,0,.2);}#t4 .orbit-dot{background:#e0a0ff;box-shadow:0 0 6px #e0a0ff;}
+#t4 .btn-save{background:linear-gradient(90deg,#7030c0,#5020a0);}
+#t4 .btn-share{border-color:rgba(160,80,255,.3);color:rgba(160,80,255,.8);}
+#t5 .card{background:linear-gradient(160deg,#1a0808,#100404,#080202);border-color:rgba(255,80,50,.15);box-shadow:0 0 50px rgba(220,50,20,.1);}
+#t5 .card-header{background:linear-gradient(155deg,#200a06,#120402,#080202);}
+#t5 .co-name span{background:linear-gradient(90deg,#ff8060,#e03010);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+#t5 .co-sub{color:#e05030;}#t5 .co-motto,#t5 .co-uen{color:#5a2010;}
+#t5 .hdiv{background:linear-gradient(90deg,transparent,rgba(255,80,50,.4),transparent);}
+#t5 .person-title{color:#ff8060;}#t5 .pdot{background:#ff6040;}
+#t5 .card-footer{background:rgba(0,0,0,.25);}#t5 .orbit-dot{background:#ff8060;box-shadow:0 0 6px #ff8060;}
+#t5 .btn-save{background:linear-gradient(90deg,#b83010,#902008);}
+#t5 .btn-share{border-color:rgba(255,80,50,.3);color:rgba(255,80,50,.8);}
+</style>
+</head>
+<body>
+<div class="picker-label">Choose your background</div>
+<div class="template-row">
+  <div class="tpl-btn active" id="btn1" style="background:linear-gradient(135deg,#051838,#0070ff)" onclick="show(1)"></div>
+  <div class="tpl-btn" id="btn2" style="background:linear-gradient(135deg,#0a0a0a,#c8900a)" onclick="show(2)"></div>
+  <div class="tpl-btn" id="btn3" style="background:linear-gradient(135deg,#012830,#00c8a0)" onclick="show(3)"></div>
+  <div class="tpl-btn" id="btn4" style="background:linear-gradient(135deg,#0e0520,#c080ff)" onclick="show(4)"></div>
+  <div class="tpl-btn" id="btn5" style="background:linear-gradient(135deg,#1a0808,#e03010)" onclick="show(5)"></div>
+</div>
+<div class="card-wrap active" id="t1"></div>
+<div class="card-wrap" id="t2"></div>
+<div class="card-wrap" id="t3"></div>
+<div class="card-wrap" id="t4"></div>
+<div class="card-wrap" id="t5"></div>
+<div class="toast" id="toast"></div>
+<script>
+function sgMap(a){
+  var id='sg'+Math.random().toString(36).substr(2,6);
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;position:absolute;top:0;left:0;">'
+  +'<defs>'
+  +'<radialGradient id="bg'+id+'" cx="38%" cy="35%" r="65%"><stop offset="0%" stop-color="#1a5fa8" stop-opacity=".7"/><stop offset="100%" stop-color="#020c1e" stop-opacity=".95"/></radialGradient>'
+  +'<clipPath id="cp'+id+'"><circle cx="50" cy="50" r="50"/></clipPath>'
+  +'</defs>'
+  +'<circle cx="50" cy="50" r="50" fill="url(#bg'+id+')"/>'
+  +'<g clip-path="url(#cp'+id+')">'
+  +'<line x1="0" y1="50" x2="100" y2="50" stroke="rgba(120,200,255,.12)" stroke-width=".5"/>'
+  +'<line x1="0" y1="30" x2="100" y2="30" stroke="rgba(120,200,255,.07)" stroke-width=".4"/>'
+  +'<line x1="0" y1="70" x2="100" y2="70" stroke="rgba(120,200,255,.07)" stroke-width=".4"/>'
+  +'<line x1="50" y1="0" x2="50" y2="100" stroke="rgba(120,200,255,.1)" stroke-width=".5"/>'
+  +'<line x1="25" y1="0" x2="25" y2="100" stroke="rgba(120,200,255,.06)" stroke-width=".4"/>'
+  +'<line x1="75" y1="0" x2="75" y2="100" stroke="rgba(120,200,255,.06)" stroke-width=".4"/>'
+  +'<path d="M16,31 L19,28 L23,26 L28,24 L34,23 L40,22 L46,21 L52,21 L58,22 L63,23 L68,24 L72,26 L76,28 L79,31 L81,34 L82,37 L81,41 L79,44 L76,47 L73,49 L70,51 L67,53 L64,55 L61,57 L58,58 L55,59 L52,60 L49,61 L46,61 L43,60 L40,58 L37,57 L34,55 L31,54 L28,52 L25,50 L22,48 L19,46 L17,44 L15,41 L14,38 L14,34 Z" fill="'+a+'" opacity=".78" stroke="'+a+'" stroke-width=".5" stroke-opacity=".6"/>'
+  +'<line x1="12" y1="26" x2="88" y2="26" stroke="rgba(255,255,255,.1)" stroke-width=".6" stroke-dasharray="2,2"/>'
+  +'<path d="M14,41 L11,43 L10,47 L12,49 L15,48 L15,44 Z" fill="'+a+'" opacity=".62"/>'
+  +'<path d="M11,45 L8,47 L8,51 L11,52 L13,49 Z" fill="'+a+'" opacity=".55"/>'
+  +'<path d="M5,55 L9,53 L13,54 L14,58 L11,61 L7,60 L5,57 Z" fill="'+a+'" opacity=".58"/>'
+  +'<path d="M37,64 L43,63 L46,65 L44,68 L38,68 L36,66 Z" fill="'+a+'" opacity=".58"/>'
+  +'<path d="M76,31 L83,28 L87,31 L86,35 L81,36 L76,33 Z" fill="'+a+'" opacity=".52"/>'
+  +'<path d="M87,37 L93,34 L96,38 L95,43 L90,44 L86,41 Z" fill="'+a+'" opacity=".46"/>'
+  +'<circle cx="47" cy="71" r="1.5" fill="'+a+'" opacity=".45"/>'
+  +'<circle cx="52" cy="73" r="1.2" fill="'+a+'" opacity=".4"/>'
+  +'<circle cx="55" cy="70" r="1.3" fill="'+a+'" opacity=".42"/>'
+  +'<circle cx="55" cy="50" r="2" fill="white" opacity=".95"/>'
+  +'<circle cx="55" cy="50" r="4" fill="white" opacity=".1"/>'
+  +'<text x="57.5" y="49.5" font-family="Arial" font-size="4.8" font-weight="700" fill="white" opacity=".95">Marina Bay</text>'
+  +'<circle cx="49" cy="43" r="1.3" fill="white" opacity=".75"/>'
+  +'<text x="51" y="42.5" font-family="Arial" font-size="4" fill="rgba(255,255,255,.78)">Orchard</text>'
+  +'<circle cx="75" cy="44" r="1.3" fill="white" opacity=".72"/>'
+  +'<text x="72" y="42.5" font-family="Arial" font-size="4" fill="rgba(255,255,255,.72)">Changi</text>'
+  +'<circle cx="30" cy="28" r="1.2" fill="white" opacity=".65"/>'
+  +'<text x="32" y="27.5" font-family="Arial" font-size="4" fill="rgba(255,255,255,.65)">Woodlands</text>'
+  +'<circle cx="20" cy="48" r="1.2" fill="white" opacity=".65"/>'
+  +'<text x="14" y="53" font-family="Arial" font-size="4" fill="rgba(255,255,255,.65)">Jurong</text>'
+  +'<text x="50" y="84" font-family="Arial" font-size="5.2" font-weight="700" fill="rgba(255,255,255,.28)" text-anchor="middle" letter-spacing="1.2">SINGAPORE</text>'
+  +'</g></svg>';
+}
+
+function buildCard(id,accent){
+  var ph=`<svg viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>`;
+  var em=`<svg viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`;
+  var wa=`<svg viewBox="0 0 24 24" fill="${accent}"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.374 0 0 5.373 0 12c0 2.117.554 4.103 1.523 5.829L.057 23.882a.5.5 0 00.614.614l6.053-1.467A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm.001 21.818c-1.87 0-3.616-.504-5.112-1.382l-.366-.217-3.793.918.934-3.693-.238-.38A9.778 9.778 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12.001 21.818z"/></svg>`;
+  document.getElementById('t'+id).innerHTML='<div class="card">'
+  +'<div class="card-header">'
+  +'<div class="hrow">'
+  +'<div class="globe-wrap"><div class="ring2"></div><div class="ring1"></div>'
+  +'<div class="globe">'+sgMap(accent)+'<div class="globe-shine"></div></div>'
+  +'<div class="orbit-wrap"><div class="orbit-path"><div class="orbit-dot"></div></div></div>'
+  +'</div>'
+  +'<div class="co-info">'
+  +'<div class="co-name">24HR<span>ONLINE</span></div>'
+  +'<div class="co-sub">Vending Solutions</div>'
+  +'<div class="co-motto">Refreshment. Anytime. Anywhere.</div>'
+  +'<div class="co-uen">UEN: 53512913X</div>'
+  +'</div></div>'
+  +'<div class="hdiv"></div>'
+  +'<div class="person-sec"><div class="person-name">Cyril Wong</div><div class="person-title">Director</div></div>'
+  +'</div>'
+  +'<div class="card-body">'
+  +'<a class="ci" href="tel:+6588278362"><div class="ci-ico">'+ph+'</div><div class="ci-info"><div class="ci-lbl">Mobile</div><div class="ci-val">+65 8827 8362</div></div><div class="ci-arr">›</div></a>'
+  +'<a class="ci" href="https://wa.me/6588278362" target="_blank"><div class="ci-ico">'+wa+'</div><div class="ci-info"><div class="ci-lbl">WhatsApp</div><div class="ci-val">+65 8827 8362</div></div><div class="ci-arr">›</div></a>'
+  +'<a class="ci" href="mailto:cyrilwong88@hotmail.com"><div class="ci-ico">'+em+'</div><div class="ci-info"><div class="ci-lbl">Email</div><div class="ci-val">cyrilwong88@hotmail.com</div></div><div class="ci-arr">›</div></a>'
+  +'</div>'
+  +'<div class="card-footer"><div class="pdot"></div><div class="fhint">Tap to call · email · WhatsApp</div>'
+  +'<button class="btn-share" onclick="shareCard()">Share</button>'
+  +'<button class="btn-save" onclick="saveContact()">Save Contact</button>'
+  +'</div></div>';
+}
+buildCard(1,'#4db8ff');buildCard(2,'#c8900a');buildCard(3,'#00c8a0');buildCard(4,'#c080ff');buildCard(5,'#ff6040');
+
+function show(n){
+  document.querySelectorAll('.card-wrap').forEach(function(el){el.classList.remove('active');});
+  document.querySelectorAll('.tpl-btn').forEach(function(el){el.classList.remove('active');});
+  document.getElementById('t'+n).classList.add('active');
+  document.getElementById('btn'+n).classList.add('active');
+}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500);}
+
+function shareCard(){
+  var text='24HRONLINE\nRefreshment. Anytime. Anywhere.\n\nDirector: Cyril Wong\nMobile: +65 8827 8362\nWhatsApp: +65 8827 8362\nEmail: cyrilwong88@hotmail.com\nUEN: 53512913X';
+  if(navigator.share){navigator.share({title:'24HRONLINE - Cyril Wong',text:text});}else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){showToast('Copied! Paste to share.');});}}
+
+function saveContact(){
+  var v='BEGIN:VCARD\nVERSION:3.0\nFN:Cyril Wong\nORG:24HRONLINE\nTITLE:Director\nTEL;TYPE=CELL:+6588278362\nTEL;TYPE=WORK;TYPE=VOICE:+6588278362\nEMAIL:cyrilwong88@hotmail.com\nNOTE:Refreshment. Anytime. Anywhere. | UEN: 53512913X\nEND:VCARD';
+  var blob=new Blob([v],{type:'text/vcard'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='CyrilWong_24HRONLINE.vcf';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);showToast('Contact saved!');}
+</script>
+</body>
+</html>
